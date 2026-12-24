@@ -1,0 +1,94 @@
+import Foundation
+import XCTest
+@testable import FresnelKit
+
+final class FresnelKitTests: XCTestCase {
+    func testCatalogExcludesCurrentApp() {
+        for current in FresnelProductID.allCases {
+            let others = FresnelCatalog.otherProducts(excluding: current)
+            XCTAssertEqual(others.count, FresnelCatalog.allProducts.count - 1)
+            XCTAssertFalse(others.contains(where: { $0.id == current }))
+        }
+    }
+
+    func testReferralURLAppendsSourceQueryParam() {
+        let mux = FresnelCatalog.product(for: .muxbench)
+        let refFromAria = mux.referralURL(from: .aria2flow)
+        XCTAssertEqual(refFromAria.absoluteString, "https://muxbench.app?ref=aria2flow")
+
+        let aria = FresnelCatalog.product(for: .aria2flow)
+        let refFromVeil = aria.referralURL(from: .veildesk)
+        XCTAssertEqual(refFromVeil.absoluteString, "https://fresnelworks.com/aria2flow?ref=veildesk")
+    }
+
+    func testBundleIdentifiersUseUnifiedFresnelWorksNamespace() {
+        XCTAssertEqual(FresnelCatalog.product(for: .muxbench).bundleIdentifier, "com.fresnelworks.muxbench")
+        XCTAssertEqual(FresnelCatalog.product(for: .veildesk).bundleIdentifier, "com.fresnelworks.veildesk")
+        XCTAssertEqual(FresnelCatalog.product(for: .aria2flow).bundleIdentifier, "com.fresnelworks.aria2flow")
+    }
+
+    func testSparkleInfoDictionaryValidation() {
+        let validKey = Data(repeating: 0xAB, count: 32).base64EncodedString()
+
+        XCTAssertTrue(FresnelSparkleUpdater.hasValidSparkleInfoDictionary([
+            "SUFeedURL": "https://veildesk.app/appcast.xml",
+            "SUPublicEDKey": validKey
+        ]))
+
+        // Placeholder key must be rejected
+        XCTAssertFalse(FresnelSparkleUpdater.hasValidSparkleInfoDictionary([
+            "SUFeedURL": "https://fresnelworks.com/aria2flow/appcast.xml",
+            "SUPublicEDKey": "__SPARKLE_EDKEY__"
+        ]))
+
+        // Wrong key length must be rejected
+        XCTAssertFalse(FresnelSparkleUpdater.hasValidSparkleInfoDictionary([
+            "SUFeedURL": "https://muxbench.app/appcast.xml",
+            "SUPublicEDKey": Data(repeating: 0x01, count: 16).base64EncodedString()
+        ]))
+
+        // Non-HTTP(S) scheme must be rejected
+        XCTAssertFalse(FresnelSparkleUpdater.hasValidSparkleInfoDictionary([
+            "SUFeedURL": "file:///tmp/appcast.xml",
+            "SUPublicEDKey": validKey
+        ]))
+    }
+
+    @MainActor
+    func testStrictOfflineOptInDoesNotInstantiateSparkleOnLaunch() {
+        let suiteName = "com.fresnelworks.fresnelkit.tests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suiteName)!
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let updater = FresnelSparkleUpdater(
+            policy: .strictOfflineOptIn,
+            defaults: defaults
+        )
+
+        XCTAssertFalse(updater.automaticallyChecksForUpdates)
+        XCTAssertFalse(updater.automaticallyDownloadsUpdates)
+        XCTAssertFalse(updater.hasInstantiatedController)
+        XCTAssertEqual(updater.sessionOutboundCheckCount, 0)
+    }
+
+    @MainActor
+    func testHardOfflineLockBlocksManualCheckAndInvokesHandler() {
+        let suiteName = "com.fresnelworks.fresnelkit.tests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suiteName)!
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let updater = FresnelSparkleUpdater(
+            policy: .automatic,
+            defaults: defaults,
+            isHardOfflineLocked: true
+        )
+
+        var blocked = false
+        updater.offlineBlockedHandler = { blocked = true }
+        updater.checkForUpdates()
+
+        XCTAssertTrue(blocked)
+        XCTAssertFalse(updater.hasInstantiatedController)
+        XCTAssertEqual(updater.sessionOutboundCheckCount, 0)
+    }
+}
