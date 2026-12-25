@@ -14,7 +14,7 @@ final class FresnelKitTests: XCTestCase {
     func testReferralURLAppendsSourceQueryParam() {
         let mux = FresnelCatalog.product(for: .muxbench)
         let refFromAria = mux.referralURL(from: .aria2flow)
-        XCTAssertEqual(refFromAria.absoluteString, "https://muxbench.app?ref=aria2flow")
+        XCTAssertEqual(refFromAria.absoluteString, "https://fresnelworks.com/muxbench?ref=aria2flow")
 
         let aria = FresnelCatalog.product(for: .aria2flow)
         let refFromVeil = aria.referralURL(from: .veildesk)
@@ -31,7 +31,7 @@ final class FresnelKitTests: XCTestCase {
         let validKey = Data(repeating: 0xAB, count: 32).base64EncodedString()
 
         XCTAssertTrue(FresnelSparkleUpdater.hasValidSparkleInfoDictionary([
-            "SUFeedURL": "https://veildesk.app/appcast.xml",
+            "SUFeedURL": "https://fresnelworks.com/veildesk/appcast.xml",
             "SUPublicEDKey": validKey
         ]))
 
@@ -43,7 +43,7 @@ final class FresnelKitTests: XCTestCase {
 
         // Wrong key length must be rejected
         XCTAssertFalse(FresnelSparkleUpdater.hasValidSparkleInfoDictionary([
-            "SUFeedURL": "https://muxbench.app/appcast.xml",
+            "SUFeedURL": "https://fresnelworks.com/muxbench/appcast.xml",
             "SUPublicEDKey": Data(repeating: 0x01, count: 16).base64EncodedString()
         ]))
 
