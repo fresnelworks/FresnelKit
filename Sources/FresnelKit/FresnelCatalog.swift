@@ -25,6 +25,9 @@ public struct FresnelProduct: Identifiable, Hashable, Sendable {
     public let badgeZh: String?
     public let isOpenSource: Bool
     public let platforms: [String]
+    /// Production 32-byte raw Ed25519 public key (Base64) for verifying offline signed certificates,
+    /// or `nil` for open-source products without licensing.
+    public let licensePublicKeyBase64: String?
 
     public func tagline(isChinese: Bool) -> String {
         isChinese ? taglineZh : taglineEn
@@ -66,7 +69,8 @@ public enum FresnelCatalog {
             badgeEn: "macOS",
             badgeZh: "macOS",
             isOpenSource: false,
-            platforms: ["macOS"]
+            platforms: ["macOS"],
+            licensePublicKeyBase64: "DmHdYcwjXgrASlUvvH63bHdqXWeAsHEvIyeXkUOuwUU="
         ),
         FresnelProduct(
             id: .veildesk,
@@ -81,7 +85,8 @@ public enum FresnelCatalog {
             badgeEn: "Offline",
             badgeZh: "零联网",
             isOpenSource: false,
-            platforms: ["macOS", "Windows", "CLI"]
+            platforms: ["macOS", "Windows", "CLI"],
+            licensePublicKeyBase64: "nHBLbn33z3IDWRY/e6+5G9LG0SkH5tNuiTOWLfWv5rU="
         ),
         FresnelProduct(
             id: .aria2flow,
@@ -96,7 +101,8 @@ public enum FresnelCatalog {
             badgeEn: "Open Source",
             badgeZh: "开源免费",
             isOpenSource: true,
-            platforms: ["macOS"]
+            platforms: ["macOS"],
+            licensePublicKeyBase64: nil
         )
     ]
 

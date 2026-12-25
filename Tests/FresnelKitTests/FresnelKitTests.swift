@@ -91,4 +91,17 @@ final class FresnelKitTests: XCTestCase {
         XCTAssertFalse(updater.hasInstantiatedController)
         XCTAssertEqual(updater.sessionOutboundCheckCount, 0)
     }
+
+    func testBundledRealAppIconsAndProductionPublicKeysPresent() {
+        for product in FresnelProductID.allCases {
+            XCTAssertNotNil(FresnelProductEmblem.bundledIcon(for: product, dark: false), "Missing light icon for \(product)")
+            XCTAssertNotNil(FresnelProductEmblem.bundledIcon(for: product, dark: true), "Missing dark icon for \(product)")
+        }
+
+        let muxKey = FresnelCatalog.product(for: .muxbench).licensePublicKeyBase64.flatMap { Data(base64Encoded: $0) }
+        XCTAssertEqual(muxKey?.count, 32)
+        let veilKey = FresnelCatalog.product(for: .veildesk).licensePublicKeyBase64.flatMap { Data(base64Encoded: $0) }
+        XCTAssertEqual(veilKey?.count, 32)
+        XCTAssertNil(FresnelCatalog.product(for: .aria2flow).licensePublicKeyBase64)
+    }
 }

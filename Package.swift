@@ -21,6 +21,9 @@ let package = Package(
             name: "FresnelKit",
             dependencies: [
                 .product(name: "Sparkle", package: "Sparkle")
+            ],
+            resources: [
+                .process("Resources")
             ]
         ),
         .testTarget(

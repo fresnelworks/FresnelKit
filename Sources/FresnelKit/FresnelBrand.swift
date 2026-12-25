@@ -5,6 +5,7 @@ public enum FresnelBrand {
     public static let studioName = "FresnelWorks"
     public static let domain = "fresnelworks.com"
     public static let websiteURL = URL(string: "https://fresnelworks.com")!
+    public static let licenseServerURL = URL(string: "https://license.fresnelworks.com")!
     public static let githubOrgURL = URL(string: "https://github.com/fresnelworks")!
     public static let supportEmail = "hi@fresnelworks.com"
     public static let copyrightLine = "Copyright © 2026 FresnelWorks. All rights reserved."

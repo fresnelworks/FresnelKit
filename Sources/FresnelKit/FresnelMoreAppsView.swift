@@ -1,10 +1,13 @@
+import AppKit
 import SwiftUI
 
-/// Lightweight native SwiftUI vector emblems for each FresnelWorks product.
-/// Zero external network requests, sharp on all Retina displays.
+/// Renders the bundled, real full-color macOS app icon for each FresnelWorks product.
+/// Zero external network requests; sharp on all Retina displays.
 public struct FresnelProductEmblem: View {
     public let product: FresnelProductID
     public var size: CGFloat
+
+    @Environment(\.colorScheme) private var colorScheme
 
     public init(product: FresnelProductID, size: CGFloat = 34) {
         self.product = product
@@ -12,54 +15,42 @@ public struct FresnelProductEmblem: View {
     }
 
     public var body: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: size * 0.24, style: .continuous)
-                .fill(backgroundGradient)
-                .overlay(
-                    RoundedRectangle(cornerRadius: size * 0.24, style: .continuous)
-                        .strokeBorder(.white.opacity(0.16), lineWidth: 0.75)
-                )
-
-            Image(systemName: symbolName)
-                .font(.system(size: size * 0.44, weight: .semibold))
-                .foregroundStyle(.white)
+        Group {
+            if let image = Self.bundledIcon(for: product, dark: colorScheme == .dark) {
+                Image(nsImage: image)
+                    .resizable()
+                    .interpolation(.high)
+                    .aspectRatio(contentMode: .fit)
+                    .clipShape(RoundedRectangle(cornerRadius: size * 0.225, style: .continuous))
+            } else {
+                RoundedRectangle(cornerRadius: size * 0.225, style: .continuous)
+                    .fill(Color.secondary.opacity(0.18))
+                    .overlay(
+                        Text(String(FresnelCatalog.product(for: product).name.prefix(1)))
+                            .font(.system(size: size * 0.45, weight: .semibold))
+                            .foregroundStyle(.primary)
+                    )
+            }
         }
         .frame(width: size, height: size)
         .accessibilityHidden(true)
     }
 
-    private var symbolName: String {
+    /// Loads the bundled product icon PNG from `Bundle.module` (exposed for tests and custom menus).
+    public static func bundledIcon(for product: FresnelProductID, dark: Bool = false) -> NSImage? {
+        let resourceName: String
         switch product {
         case .muxbench:
-            return "waveform.path.ecg"
+            resourceName = "icon-muxbench"
         case .veildesk:
-            return "eye.slash.fill"
+            resourceName = dark ? "icon-veildesk-dark" : "icon-veildesk-light"
         case .aria2flow:
-            return "arrow.down.circle.fill"
+            resourceName = "icon-aria2flow"
         }
-    }
-
-    private var backgroundGradient: LinearGradient {
-        switch product {
-        case .muxbench:
-            return LinearGradient(
-                colors: [Color(red: 0.10, green: 0.16, blue: 0.24), Color(red: 0.06, green: 0.42, blue: 0.56)],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-        case .veildesk:
-            return LinearGradient(
-                colors: [Color(red: 0.14, green: 0.15, blue: 0.19), Color(red: 0.28, green: 0.31, blue: 0.38)],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-        case .aria2flow:
-            return LinearGradient(
-                colors: [Color(red: 0.11, green: 0.32, blue: 0.76), Color(red: 0.09, green: 0.55, blue: 0.86)],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
+        guard let url = Bundle.module.url(forResource: resourceName, withExtension: "png") else {
+            return nil
         }
+        return NSImage(contentsOf: url)
     }
 }
 
