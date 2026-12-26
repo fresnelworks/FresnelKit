@@ -14,6 +14,7 @@ public enum FresnelProductID: String, CaseIterable, Codable, Sendable, Identifia
 public struct FresnelProduct: Identifiable, Hashable, Sendable {
     public let id: FresnelProductID
     public let name: String
+    public let nameZh: String
     public let bundleIdentifier: String
     public let legacyBundleIdentifiers: [String]
     public let homepageURL: URL
@@ -28,6 +29,10 @@ public struct FresnelProduct: Identifiable, Hashable, Sendable {
     /// Production 32-byte raw Ed25519 public key (Base64) for verifying offline signed certificates,
     /// or `nil` for open-source products without licensing.
     public let licensePublicKeyBase64: String?
+
+    public func displayName(isChinese: Bool) -> String {
+        isChinese ? nameZh : name
+    }
 
     public func tagline(isChinese: Bool) -> String {
         isChinese ? taglineZh : taglineEn
@@ -59,6 +64,7 @@ public enum FresnelCatalog {
         FresnelProduct(
             id: .muxbench,
             name: "MuxBench",
+            nameZh: "汇测",
             bundleIdentifier: "com.fresnelworks.muxbench",
             legacyBundleIdentifiers: ["app.muxbench.mac"],
             homepageURL: URL(string: "https://fresnelworks.com/muxbench")!,
@@ -75,6 +81,7 @@ public enum FresnelCatalog {
         FresnelProduct(
             id: .veildesk,
             name: "VeilDesk",
+            nameZh: "隐案",
             bundleIdentifier: "com.fresnelworks.veildesk",
             legacyBundleIdentifiers: ["app.veildesk.macos"],
             homepageURL: URL(string: "https://fresnelworks.com/veildesk")!,
@@ -91,6 +98,7 @@ public enum FresnelCatalog {
         FresnelProduct(
             id: .aria2flow,
             name: "Aria2Flow",
+            nameZh: "轻流",
             bundleIdentifier: "com.fresnelworks.aria2flow",
             legacyBundleIdentifiers: ["io.github.natelindev.Aria2Flow"],
             homepageURL: URL(string: "https://fresnelworks.com/aria2flow")!,

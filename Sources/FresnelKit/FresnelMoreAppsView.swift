@@ -77,7 +77,7 @@ public struct FresnelMoreAppsSection: View {
         VStack(alignment: .leading, spacing: compact ? 8 : 10) {
             HStack(spacing: 6) {
                 FresnelMarkView(size: compact ? 13 : 15)
-                Text(isChinese ? "同工作室出品 · FresnelWorks" : "Also by FresnelWorks")
+                Text(isChinese ? "同工作室出品 · 菲涅尔工坊" : "Also by FresnelWorks")
                     .font(.system(size: compact ? 11 : 12.5, weight: .semibold))
                     .foregroundStyle(.secondary)
                 Spacer()
@@ -139,7 +139,7 @@ private struct FresnelSiblingAppRow: View {
 
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 6) {
-                        Text(product.name)
+                        Text(product.displayName(isChinese: isChinese))
                             .font(.system(size: compact ? 12 : 13, weight: .semibold))
                             .foregroundStyle(.primary)
 
@@ -216,7 +216,7 @@ public struct FresnelMoreAppsWindowView: View {
             HStack(spacing: 12) {
                 FresnelMarkView(size: 32)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(FresnelBrand.studioName)
+                    Text(FresnelBrand.studioName(isChinese: isChinese))
                         .font(.system(size: 17, weight: .semibold))
                     Text(
                         isChinese
@@ -267,7 +267,7 @@ public struct FresnelStudioSignatureView: View {
         } label: {
             HStack(spacing: 6) {
                 FresnelMarkView(size: 13)
-                Text(isChinese ? "由 FresnelWorks 打造" : "Crafted by FresnelWorks")
+                Text(isChinese ? "由菲涅尔工坊打造" : "Crafted by FresnelWorks")
                     .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(.secondary)
             }

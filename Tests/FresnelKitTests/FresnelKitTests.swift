@@ -27,6 +27,17 @@ final class FresnelKitTests: XCTestCase {
         XCTAssertEqual(FresnelCatalog.product(for: .aria2flow).bundleIdentifier, "com.fresnelworks.aria2flow")
     }
 
+    func testChineseProductNamesPresentForAllProducts() {
+        XCTAssertEqual(FresnelBrand.studioNameZh, "菲涅尔工坊")
+        XCTAssertEqual(FresnelBrand.studioName(isChinese: true), "菲涅尔工坊")
+        XCTAssertEqual(FresnelCatalog.product(for: .muxbench).nameZh, "汇测")
+        XCTAssertEqual(FresnelCatalog.product(for: .muxbench).displayName(isChinese: true), "汇测")
+        XCTAssertEqual(FresnelCatalog.product(for: .veildesk).nameZh, "隐案")
+        XCTAssertEqual(FresnelCatalog.product(for: .veildesk).displayName(isChinese: true), "隐案")
+        XCTAssertEqual(FresnelCatalog.product(for: .aria2flow).nameZh, "轻流")
+        XCTAssertEqual(FresnelCatalog.product(for: .aria2flow).displayName(isChinese: true), "轻流")
+    }
+
     func testSparkleInfoDictionaryValidation() {
         let validKey = Data(repeating: 0xAB, count: 32).base64EncodedString()
 

@@ -3,6 +3,11 @@ import SwiftUI
 /// Core brand constants and native vector mark for FresnelWorks.
 public enum FresnelBrand {
     public static let studioName = "FresnelWorks"
+    public static let studioNameZh = "菲涅尔工坊"
+
+    public static func studioName(isChinese: Bool) -> String {
+        isChinese ? studioNameZh : studioName
+    }
     public static let domain = "fresnelworks.com"
     public static let websiteURL = URL(string: "https://fresnelworks.com")!
     public static let licenseServerURL = URL(string: "https://license.fresnelworks.com")!
