@@ -15,9 +15,9 @@ public enum FresnelBrand {
     public static let supportEmail = "hi@fresnelworks.com"
     public static let copyrightLine = "Copyright © 2026 FresnelWorks. All rights reserved."
 
-    /// Warm lighthouse amber accent used on the optical prism facet.
-    public static let accentLight = Color(red: 0.851, green: 0.467, blue: 0.024) // #D97706
-    public static let accentDark = Color(red: 0.961, green: 0.620, blue: 0.043)  // #F59E0B
+    /// Refracted vermilion optical coating accent used on the right prism facet.
+    public static let accentLight = Color(red: 0.769, green: 0.275, blue: 0.106) // #C4461B
+    public static let accentDark = Color(red: 0.910, green: 0.416, blue: 0.227)  // #E86A3A
 
     public static func websiteURL(ref source: FresnelProductID) -> URL {
         var components = URLComponents(url: websiteURL, resolvingAgainstBaseURL: false)

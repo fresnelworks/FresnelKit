@@ -115,4 +115,38 @@ final class FresnelKitTests: XCTestCase {
         XCTAssertEqual(veilKey?.count, 32)
         XCTAssertNil(FresnelCatalog.product(for: .aria2flow).licensePublicKeyBase64)
     }
+
+    func testDesignSystemDefinesFourDistinctProductPersonalities() {
+        let themes = FresnelThemeID.allCases.map(FresnelDesignTheme.init(id:))
+        XCTAssertEqual(themes.count, 4)
+
+        // Each product must have a distinct physical control grammar
+        let styles = Set(themes.map(\.geometry.controlStyle))
+        XCTAssertEqual(styles.count, 4)
+
+        // Distinct default polarities: MuxBench & VeilDesk dark nocturnal vs Studio & Aria2Flow light
+        XCTAssertEqual(FresnelDesignTheme.muxbench.preferredColorScheme, .dark)
+        XCTAssertEqual(FresnelDesignTheme.veildesk.preferredColorScheme, .dark)
+        XCTAssertEqual(FresnelDesignTheme.studio.preferredColorScheme, .light)
+        XCTAssertEqual(FresnelDesignTheme.aria2flow.preferredColorScheme, .light)
+
+        // Distinct corner radius hierarchy: MuxBench sharpest, Aria2Flow softest porcelain squircle
+        XCTAssertLessThan(
+            FresnelDesignTheme.muxbench.geometry.radiusSurface,
+            FresnelDesignTheme.aria2flow.geometry.radiusSurface
+        )
+        XCTAssertEqual(FresnelDesignTheme.forProduct(.muxbench).id, .muxbench)
+        XCTAssertEqual(FresnelDesignTheme.forProduct(.veildesk).id, .veildesk)
+        XCTAssertEqual(FresnelDesignTheme.forProduct(.aria2flow).id, .aria2flow)
+    }
+
+    func testDefaultAboutLinksPresentForAllProducts() {
+        for product in FresnelProductID.allCases {
+            let linksEn = FresnelAboutWindowView.defaultLinks(for: product, isChinese: false)
+            let linksZh = FresnelAboutWindowView.defaultLinks(for: product, isChinese: true)
+            XCTAssertGreaterThanOrEqual(linksEn.count, 2)
+            XCTAssertEqual(linksEn.count, linksZh.count)
+            XCTAssertEqual(linksEn.first?.url, FresnelCatalog.product(for: product).homepageURL)
+        }
+    }
 }

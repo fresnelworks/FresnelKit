@@ -74,12 +74,14 @@ public struct FresnelMoreAppsSection: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: compact ? 8 : 10) {
+        let theme = FresnelDesignTheme.forProduct(currentApp)
+
+        VStack(alignment: .leading, spacing: compact ? FresnelSpacing.s2 : FresnelSpacing.s3) {
             HStack(spacing: 6) {
                 FresnelMarkView(size: compact ? 13 : 15)
-                Text(isChinese ? "同工作室出品 · 菲涅尔工坊" : "Also by FresnelWorks")
-                    .font(.system(size: compact ? 11 : 12.5, weight: .semibold))
-                    .foregroundStyle(.secondary)
+                Text(isChinese ? "菲涅尔工坊" : "FresnelWorks")
+                    .font(theme.metaFont(size: compact ? 11 : 12, weight: .semibold))
+                    .foregroundStyle(theme.palette.inkSecondary)
                 Spacer()
                 Button {
                     NSWorkspace.shared.open(FresnelBrand.websiteURL(ref: currentApp))
@@ -89,8 +91,8 @@ public struct FresnelMoreAppsSection: View {
                         Image(systemName: "arrow.up.right")
                             .font(.system(size: 9, weight: .semibold))
                     }
-                    .font(.system(size: compact ? 10.5 : 11, weight: .medium))
-                    .foregroundStyle(.secondary)
+                    .font(theme.monoFont(size: compact ? 10 : 10.5, weight: .medium))
+                    .foregroundStyle(theme.palette.inkTertiary)
                 }
                 .buttonStyle(.plain)
             }
@@ -107,6 +109,7 @@ public struct FresnelMoreAppsSection: View {
                 }
             }
         }
+        .fresnelProductTheme(currentApp)
         .onAppear {
             refreshInstalledStatus()
         }
@@ -128,9 +131,14 @@ private struct FresnelSiblingAppRow: View {
     let isInstalled: Bool
     let compact: Bool
 
+    @Environment(\.fresnelTheme) private var theme
     @State private var isHovered = false
 
     var body: some View {
+        let productTheme = FresnelDesignTheme.forProduct(product.id)
+        let cornerRadius = compact ? theme.geometry.radiusControl + 2 : theme.geometry.radiusSurface
+        let rowShape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+
         Button {
             FresnelCatalog.openOrLearnMore(product, from: sourceApp)
         } label: {
@@ -140,64 +148,61 @@ private struct FresnelSiblingAppRow: View {
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 6) {
                         Text(product.displayName(isChinese: isChinese))
-                            .font(.system(size: compact ? 12 : 13, weight: .semibold))
-                            .foregroundStyle(.primary)
+                            .font(theme.bodyFont(size: compact ? 12 : 13, weight: .semibold))
+                            .foregroundStyle(theme.palette.ink)
 
                         if let badge = product.badge(isChinese: isChinese) {
-                            Text(badge)
-                                .font(.system(size: 9.5, weight: .medium))
-                                .foregroundStyle(.secondary)
-                                .padding(.horizontal, 5)
-                                .padding(.vertical, 1.5)
-                                .background(
-                                    Capsule()
-                                        .fill(Color.primary.opacity(0.06))
-                                )
+                            FresnelBadge(badge, tone: .neutral)
                         }
                     }
 
                     Text(product.tagline(isChinese: isChinese))
-                        .font(.system(size: compact ? 10.5 : 11.5))
-                        .foregroundStyle(.secondary)
+                        .font(theme.metaFont(size: compact ? 10.5 : 11.5, weight: .regular))
+                        .foregroundStyle(theme.palette.inkSecondary)
                         .lineLimit(compact ? 1 : 2)
                         .multilineTextAlignment(.leading)
                 }
 
                 Spacer(minLength: 6)
 
-                HStack(spacing: 3) {
+                HStack(spacing: 4) {
                     Text(
                         isInstalled
                             ? (isChinese ? "打开" : "Open")
-                            : (isChinese ? "了解" : "View")
+                            : (isChinese ? "前往" : "View")
                     )
-                    .font(.system(size: 10.5, weight: .medium))
+                    .font(theme.monoFont(size: 10.5, weight: .medium))
 
-                    Image(systemName: isInstalled ? "arrow.forward.circle" : "arrow.up.right")
-                        .font(.system(size: 9.5, weight: .semibold))
+                    Image(systemName: isInstalled ? "arrow.forward" : "arrow.up.right")
+                        .font(.system(size: 9, weight: .semibold))
                 }
-                .foregroundStyle(isInstalled ? Color.accentColor : Color.secondary)
+                .foregroundStyle(isInstalled ? productTheme.palette.accent : theme.palette.inkSecondary)
                 .padding(.horizontal, 8)
                 .padding(.vertical, 4)
                 .background(
-                    Capsule()
-                        .fill(isHovered ? Color.primary.opacity(0.09) : Color.primary.opacity(0.05))
+                    RoundedRectangle(cornerRadius: theme.geometry.radiusControl, style: .continuous)
+                        .fill(isHovered ? theme.palette.selection : Color.clear)
                 )
             }
             .padding(.horizontal, compact ? 10 : 12)
             .padding(.vertical, compact ? 7 : 10)
             .background(
-                RoundedRectangle(cornerRadius: compact ? 9 : 11, style: .continuous)
-                    .fill(isHovered ? Color.primary.opacity(0.055) : Color.primary.opacity(0.028))
+                rowShape.fill(isHovered ? theme.palette.raised : theme.palette.surface)
             )
             .overlay(
-                RoundedRectangle(cornerRadius: compact ? 9 : 11, style: .continuous)
-                    .strokeBorder(Color.primary.opacity(isHovered ? 0.12 : 0.07), lineWidth: 0.75)
+                rowShape.strokeBorder(
+                    isHovered ? theme.palette.hairlineStrong : theme.palette.hairline,
+                    lineWidth: theme.geometry.borderWidth
+                )
             )
-            .contentShape(RoundedRectangle(cornerRadius: compact ? 9 : 11, style: .continuous))
+            .contentShape(rowShape)
         }
         .buttonStyle(.plain)
-        .onHover { isHovered = $0 }
+        .onHover { hovering in
+            withAnimation(FresnelMotion.detent) {
+                isHovered = hovering
+            }
+        }
     }
 }
 
