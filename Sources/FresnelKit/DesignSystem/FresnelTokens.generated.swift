@@ -282,11 +282,11 @@ public enum FresnelTokenRegistry {
     )
 
     public static let geometryAria2flow = FresnelGeometryTokens(
-        radiusMicro: 6,
+        radiusMicro: 4,
         radiusControl: 999,
-        radiusSurface: 22,
-        radiusModal: 28,
-        borderWidth: 0,
+        radiusSurface: 16,
+        radiusModal: 20,
+        borderWidth: 1,
         controlStyle: .porcelain
     )
 

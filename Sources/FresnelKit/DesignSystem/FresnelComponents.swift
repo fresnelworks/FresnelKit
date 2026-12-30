@@ -71,27 +71,27 @@ public struct FresnelSurface<Content: View>: View {
     private var surfaceShadowColor: Color {
         switch theme.geometry.controlStyle {
         case .porcelain:
-            return Color.black.opacity(colorScheme == .dark ? 0.28 : 0.055)
+            return Color.black.opacity(colorScheme == .dark ? 0.18 : 0.045)
         case .folio:
-            return Color.black.opacity(colorScheme == .dark ? 0.44 : 0.08)
+            return Color.black.opacity(colorScheme == .dark ? 0.24 : 0.05)
         case .machined:
-            return Color.black.opacity(colorScheme == .dark ? 0.34 : 0.04)
+            return Color.black.opacity(colorScheme == .dark ? 0.16 : 0.03)
         case .architectural:
-            return Color.black.opacity(colorScheme == .dark ? 0.20 : 0.025)
+            return Color.black.opacity(colorScheme == .dark ? 0.14 : 0.02)
         }
     }
 
     private var surfaceShadowRadius: CGFloat {
         switch theme.geometry.controlStyle {
-        case .porcelain, .folio: return elevated ? 18 : 10
-        case .machined: return elevated ? 8 : 3
-        case .architectural: return elevated ? 6 : 2
+        case .porcelain, .folio: return elevated ? 10 : 4
+        case .machined: return elevated ? 4 : 1.5
+        case .architectural: return elevated ? 3 : 1
         }
     }
 
     private var surfaceShadowY: CGFloat {
         switch theme.geometry.controlStyle {
-        case .porcelain: return elevated ? 6 : 2
+        case .porcelain: return elevated ? 3 : 1
         case .machined, .folio, .architectural: return 1
         }
     }
